@@ -6,10 +6,12 @@ Sistem pemesanan melalui QR meja untuk pelanggan, kasir, dan admin. Aplikasi men
 
 1. Siapkan PHP 8.1 atau lebih baru, MySQL 8, dan Composer. Aktifkan ekstensi PHP mysqli dan mbstring. Aktifkan curl untuk pembayaran digital dan GD untuk pengolahan foto.
 2. Jalankan `composer install --no-dev` dari folder repositori.
-3. Buat database kosong lalu impor `database/01_*.sql` sampai `database/15_*.sql` secara berurutan. Lanjutkan dengan `database/data_dummy_lokal.sql` dan `database/data_demo_makanan.sql`.
+3. Buat database kosong lalu impor `database/01_*.sql` sampai `database/16_*.sql` secara berurutan. Lanjutkan dengan `database/data_dummy_lokal.sql` dan `database/data_demo_makanan.sql`.
 4. Salin `config/database.example.php` menjadi `config/database.local.php`. Isi koneksi database sesuai lingkungan.
 5. Arahkan document root ke folder `public/`. Untuk mencoba lewat terminal, jalankan `php -S 127.0.0.1:8000 -t public`.
 6. Isi alamat dan telepon outlet pada `config/app.php` jika diperlukan untuk struk.
+
+Untuk memperbarui instalasi yang sudah memakai migrasi 15, jalankan `database/16_hapus_kategori.sql` satu kali pada database yang sama.
 
 ## Akun penilaian
 

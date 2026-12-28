@@ -270,7 +270,7 @@ function simpanMenuAdmin(mysqli $conn, int $outletId, ?int $menuId, array $isian
     }
 
     // Kunci kategori agar tidak terhapus selama perubahan menu.
-    $stmt = mysqli_prepare($conn, 'SELECT kategori_id FROM kategori WHERE kategori_id = ? AND outlet_id = ? FOR UPDATE');
+    $stmt = mysqli_prepare($conn, 'SELECT kategori_id FROM kategori WHERE kategori_id = ? AND outlet_id = ? AND dihapus_pada IS NULL FOR UPDATE');
     mysqli_stmt_bind_param($stmt, 'ii', $kategoriId, $outletId);
     mysqli_stmt_execute($stmt);
     mysqli_stmt_store_result($stmt);
@@ -316,7 +316,7 @@ function hapusMenuAdmin(mysqli $conn, int $outletId, int $menuId): void
 {
     $stmt = mysqli_prepare($conn, 'DELETE m FROM menu m
         JOIN kategori k ON k.kategori_id = m.kategori_id
-        WHERE k.outlet_id = ? AND m.menu_id = ?');
+        WHERE k.outlet_id = ? AND k.dihapus_pada IS NULL AND m.menu_id = ?');
     mysqli_stmt_bind_param($stmt, 'ii', $outletId, $menuId);
 
     try {

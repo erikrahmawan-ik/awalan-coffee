@@ -19,7 +19,7 @@ FROM (
 WHERE @outlet_demo_makanan IS NOT NULL
   AND NOT EXISTS (
       SELECT 1 FROM kategori k
-      WHERE k.outlet_id = @outlet_demo_makanan AND k.nama_kategori = contoh.nama_kategori
+      WHERE k.outlet_id = @outlet_demo_makanan AND k.nama_kategori = contoh.nama_kategori AND k.dihapus_pada IS NULL
   );
 
 INSERT INTO menu (kategori_id, nama_menu, deskripsi, harga, jalur_foto)
@@ -35,7 +35,7 @@ FROM (
     UNION ALL SELECT 'Makanan', 'Rice Bowl Ayam Sambal Matah',
            'Nasi putih dengan ayam renyah dan sambal matah.', 30000.00, 'assets/img/menu/ayam-sambal-matah.webp'
 ) contoh
-JOIN kategori k ON k.outlet_id = @outlet_demo_makanan AND k.nama_kategori = contoh.kategori
+JOIN kategori k ON k.outlet_id = @outlet_demo_makanan AND k.nama_kategori = contoh.kategori AND k.dihapus_pada IS NULL
 WHERE NOT EXISTS (
     SELECT 1 FROM menu m
     WHERE m.kategori_id = k.kategori_id AND m.nama_menu = contoh.nama_menu

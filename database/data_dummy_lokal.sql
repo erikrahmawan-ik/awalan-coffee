@@ -1,5 +1,5 @@
 -- Data contoh pengembangan lokal. Impor sekali pada database dengan katalog kosong.
--- Jalankan setelah skema bernomor 01 sampai 15 di database tujuan yang sama.
+-- Jalankan setelah skema bernomor 01 sampai 16 di database tujuan yang sama.
 -- Impor data_demo_makanan.sql sesudahnya untuk menambahkan Snack dan Makanan.
 
 START TRANSACTION;

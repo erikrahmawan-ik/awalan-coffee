@@ -38,7 +38,7 @@ if ($halamanMasukStaf) {
     <title><?= $appName ?></title>
     <link rel="stylesheet" href="assets/css/bersama.css">
     <link rel="stylesheet" href="assets/css/<?= $gayaPeran ?>.css<?= $versiGaya ?>">
-    <?php if ($ruteAdmin === 'admin/menu'): ?>
+    <?php if (in_array($ruteAdmin, ['admin/menu', 'admin/kategori'], true)): ?>
         <script src="assets/js/menu-admin.js?v=<?= filemtime($akarProyek . '/public/assets/js/menu-admin.js') ?>" defer></script>
     <?php endif; ?>
     <?php if ($ruteKasir === 'kasir/struk'): ?>

@@ -60,3 +60,11 @@ if (unggahanFotoMenu) {
         }
     });
 }
+
+document.querySelectorAll('[data-konfirmasi-hapus-kategori]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+        if (!window.confirm('Hapus kategori beserta menunya dari katalog? Riwayat pesanan tetap tersimpan.')) {
+            event.preventDefault();
+        }
+    });
+});

@@ -38,8 +38,7 @@ if ($aksesAdmin['post']) {
                 }
                 $_SESSION['pesan_kategori_admin'] = $kategoriId === null ? 'Kategori ditambahkan.' : 'Kategori diperbarui.';
             } elseif ($aksi === 'hapus_kategori' && $kategoriId !== null) {
-                hapusKategoriAdmin($conn, $outletId, $kategoriId);
-                $_SESSION['pesan_kategori_admin'] = 'Kategori dihapus.';
+                $_SESSION['pesan_kategori_admin'] = hapusKategoriAdmin($conn, $outletId, $kategoriId);
             } else {
                 throw new DomainException('Tindakan kategori tidak valid.');
             }
@@ -131,13 +130,11 @@ foreach (ambilMenuAdmin($conn, $outletId) as $menuAdmin) {
                                 </ul>
                             </details>
                         <?php endif; ?>
-                        <?php if ($kategoriAdmin['jumlah_menu'] === 0): ?>
-                            <form class="kontrol-item" method="post" action="?r=admin/kategori">
-                                <input type="hidden" name="token" value="<?= $aksesAdmin['token'] ?>">
-                                <input type="hidden" name="kategori_id" value="<?= $kategoriAdmin['id'] ?>">
-                                <button type="submit" name="aksi" value="hapus_kategori">Hapus kategori</button>
-                            </form>
-                        <?php endif; ?>
+                        <form class="kontrol-item" method="post" action="?r=admin/kategori" data-konfirmasi-hapus-kategori>
+                            <input type="hidden" name="token" value="<?= $aksesAdmin['token'] ?>">
+                            <input type="hidden" name="kategori_id" value="<?= $kategoriAdmin['id'] ?>">
+                            <button type="submit" name="aksi" value="hapus_kategori">Hapus kategori</button>
+                        </form>
                     </article>
                 <?php endforeach; ?>
             </div>
@@ -165,7 +162,7 @@ function simpanKategoriAdmin(mysqli $conn, int $outletId, ?int $kategoriId, stri
         $stmt = mysqli_prepare($conn, 'INSERT INTO kategori (outlet_id, nama_kategori, urutan_tampil, jalur_foto) VALUES (?, ?, ?, ?)');
         mysqli_stmt_bind_param($stmt, 'isis', $outletId, $nama, $nomorUrut, $fotoBaru);
     } else {
-        $stmt = mysqli_prepare($conn, 'UPDATE kategori SET nama_kategori = ?, urutan_tampil = ?, jalur_foto = COALESCE(?, jalur_foto) WHERE outlet_id = ? AND kategori_id = ?');
+        $stmt = mysqli_prepare($conn, 'UPDATE kategori SET nama_kategori = ?, urutan_tampil = ?, jalur_foto = COALESCE(?, jalur_foto) WHERE outlet_id = ? AND kategori_id = ? AND dihapus_pada IS NULL');
         mysqli_stmt_bind_param($stmt, 'sisii', $nama, $nomorUrut, $fotoBaru, $outletId, $kategoriId);
     }
 
@@ -186,22 +183,23 @@ function simpanKategoriAdmin(mysqli $conn, int $outletId, ?int $kategoriId, stri
     }
 }
 
-function hapusKategoriAdmin(mysqli $conn, int $outletId, int $kategoriId): void
+function hapusKategoriAdmin(mysqli $conn, int $outletId, int $kategoriId): string
 {
-    $stmt = mysqli_prepare($conn, 'DELETE FROM kategori WHERE outlet_id = ? AND kategori_id = ?');
-    mysqli_stmt_bind_param($stmt, 'ii', $outletId, $kategoriId);
+    return jalankanPerubahanDenganKunciOutlet($conn, $outletId, static function () use ($conn, $outletId, $kategoriId): string {
+        // Simpan relasi menu agar detail pesanan lama tetap bisa dibuka.
+        $stmt = mysqli_prepare($conn, 'UPDATE kategori SET dihapus_pada = CURRENT_TIMESTAMP
+            WHERE outlet_id = ? AND kategori_id = ? AND dihapus_pada IS NULL');
+        mysqli_stmt_bind_param($stmt, 'ii', $outletId, $kategoriId);
 
-    try {
-        mysqli_stmt_execute($stmt);
-        if (mysqli_stmt_affected_rows($stmt) === 0) {
-            throw new DomainException('Kategori tidak ditemukan.');
+        try {
+            mysqli_stmt_execute($stmt);
+            if (mysqli_stmt_affected_rows($stmt) === 0) {
+                throw new DomainException('Kategori sudah dihapus atau tidak ditemukan.');
+            }
+        } finally {
+            mysqli_stmt_close($stmt);
         }
-    } catch (mysqli_sql_exception $kesalahan) {
-        if ($kesalahan->getCode() === 1451) {
-            throw new DomainException('Kategori masih digunakan. Pindahkan menunya sebelum menghapus kategori.');
-        }
-        throw $kesalahan;
-    } finally {
-        mysqli_stmt_close($stmt);
-    }
+
+        return 'Kategori dihapus.';
+    });
 }

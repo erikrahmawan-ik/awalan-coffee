@@ -7,7 +7,7 @@ function ambilKategoriAdmin(mysqli $conn, int $outletId): array
     $sql = 'SELECT k.kategori_id, k.nama_kategori, k.urutan_tampil, k.jalur_foto, COUNT(m.menu_id)
             FROM kategori k
             LEFT JOIN menu m ON m.kategori_id = k.kategori_id
-            WHERE k.outlet_id = ?
+            WHERE k.outlet_id = ? AND k.dihapus_pada IS NULL
             GROUP BY k.kategori_id, k.nama_kategori, k.urutan_tampil, k.jalur_foto
             ORDER BY k.urutan_tampil, k.kategori_id';
     $stmt = mysqli_prepare($conn, $sql);
@@ -35,7 +35,7 @@ function ambilMenuAdmin(mysqli $conn, int $outletId): array
     $sql = 'SELECT m.menu_id, m.kategori_id, m.nama_menu, m.deskripsi, m.harga, m.diskon_persen, m.is_aktif, m.is_habis, m.jalur_foto
             FROM menu m
             JOIN kategori k ON k.kategori_id = m.kategori_id
-            WHERE k.outlet_id = ?
+            WHERE k.outlet_id = ? AND k.dihapus_pada IS NULL
             ORDER BY k.urutan_tampil, k.kategori_id, m.nama_menu, m.menu_id';
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, 'i', $outletId);
@@ -195,7 +195,7 @@ function ambilOpsiMenuAdmin(mysqli $conn, int $outletId, int $menuId): ?array
             JOIN kategori k ON k.kategori_id = m.kategori_id
             LEFT JOIN grup_opsi g ON g.menu_id = m.menu_id
             LEFT JOIN pilihan_opsi p ON p.grup_opsi_id = g.grup_opsi_id
-            WHERE k.outlet_id = ? AND m.menu_id = ?
+            WHERE k.outlet_id = ? AND k.dihapus_pada IS NULL AND m.menu_id = ?
             ORDER BY g.grup_opsi_id, p.pilihan_opsi_id';
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, 'ii', $outletId, $menuId);

@@ -9,7 +9,7 @@ function ambilKatalog(mysqli $conn): array
                    k.kategori_id, k.nama_kategori, k.jalur_foto AS foto_kategori,
                    m.menu_id, m.nama_menu, m.deskripsi, m.harga, m.diskon_persen, m.jalur_foto, m.is_habis
             FROM outlet o
-            LEFT JOIN kategori k ON k.outlet_id = o.outlet_id
+            LEFT JOIN kategori k ON k.outlet_id = o.outlet_id AND k.dihapus_pada IS NULL
             LEFT JOIN menu m ON m.kategori_id = k.kategori_id AND m.is_aktif = TRUE
             WHERE o.outlet_id = (SELECT MIN(outlet_id) FROM outlet HAVING COUNT(*) = 1)
             ORDER BY k.urutan_tampil, k.kategori_id, m.menu_id';
