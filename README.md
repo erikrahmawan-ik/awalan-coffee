@@ -15,13 +15,13 @@ Untuk memperbarui instalasi yang sudah memakai migrasi 15, jalankan `database/16
 
 ## Akun penilaian
 
-Pada instalasi khusus penilaian dengan database baru, impor `database/data_akun_dummy.sql` setelah data contoh. Skrip membuat akun jika tabel staf masih kosong. Kata sandi akun penilaian dibagikan melalui BOC.
+Pada instalasi khusus penilaian dengan database baru, impor `database/data_akun_dummy.sql` setelah data contoh. Skrip membuat akun jika tabel staf masih kosong. Gunakan akun dummy ini pada instalasi penilaian.
 
-| Peran | Rute | Username penilaian |
-| --- | --- | --- |
-| Pelanggan | `/` | Akses langsung |
-| Admin | `/?r=admin/masuk` | `admin_dummy` |
-| Kasir | `/?r=masuk` | `kasir_dummy` |
+| Peran | Rute | Username dummy | Kata sandi dummy |
+| --- | --- | --- | --- |
+| Pelanggan | `/` | Akses langsung | ? |
+| Admin | `/?r=admin/masuk` | `admin_dummy` | `Admin12345` |
+| Kasir | `/?r=masuk` | `kasir_dummy` | `Kasir12345` |
 
 Untuk instalasi operasional, jalankan `php scripts/buat_staf.php admin "Nama Admin" username_admin` dan ketik kata sandi melalui terminal. Gunakan peran `kasir` untuk membuat akun kasir.
 
