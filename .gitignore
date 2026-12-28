@@ -1,0 +1,7 @@
+/config/database.local.php
+/config/app.local.php
+/vendor/
+/public/assets/img/unggahan/
+/.env
+/.env.*
+!/.env.example
