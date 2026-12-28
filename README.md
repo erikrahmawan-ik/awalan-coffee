@@ -19,7 +19,7 @@ Pada instalasi khusus penilaian dengan database baru, impor `database/data_akun_
 
 | Peran | Rute | Username dummy | Kata sandi dummy |
 | --- | --- | --- | --- |
-| Pelanggan | `/` | Akses langsung | ? |
+| Pelanggan | `/` | Akses langsung | - |
 | Admin | `/?r=admin/masuk` | `admin_dummy` | `Admin12345` |
 | Kasir | `/?r=masuk` | `kasir_dummy` | `Kasir12345` |
 
