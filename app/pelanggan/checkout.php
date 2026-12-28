@@ -2,19 +2,7 @@
 
 declare(strict_types=1);
 
-function hitungTagihanCheckout(int $subtotalSen, int $pajakPersen): array
-{
-    // Bulatkan pajak dari subtotal ke sen terdekat tanpa aritmetika float.
-    $pajakSen = intdiv($subtotalSen, 100) * $pajakPersen
-        + intdiv(($subtotalSen % 100) * $pajakPersen + 50, 100);
-
-    return [
-        'subtotal_sen' => $subtotalSen,
-        'pajak_persen' => $pajakPersen,
-        'pajak_sen' => $pajakSen,
-        'total_sen' => $subtotalSen + $pajakSen,
-    ];
-}
+require_once __DIR__ . '/tagihan_pesanan.php';
 
 function siapkanRingkasanCheckout(mysqli $conn, array $katalog, array $keranjang, int $pajakPersen): array
 {
@@ -24,9 +12,12 @@ function siapkanRingkasanCheckout(mysqli $conn, array $katalog, array $keranjang
         $itemCheckout[$kunci] = periksaUlangItemKeranjang($conn, $katalog, $item, $item['kuantitas']);
     }
 
+    $subtotalSen = ringkasKeranjang($itemCheckout)['total_sen'];
+    $tagihan = new TagihanPesanan($subtotalSen, $pajakPersen);
+
     return [
         'item' => $itemCheckout,
-        'tagihan' => hitungTagihanCheckout(ringkasKeranjang($itemCheckout)['total_sen'], $pajakPersen),
+        'tagihan' => $tagihan->ringkasan(),
     ];
 }
 
